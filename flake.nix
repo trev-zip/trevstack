@@ -362,7 +362,7 @@
             bufDeps = pkgs.trev.libs.bufFetchDeps {
               src = ./.;
               pname = "trevstack-proto-deps";
-              hash = "sha256-sGUGRkR1bEL+mx5/iAUWAONfHdt1GGk9zms5ePsC4/s=";
+              hash = "sha256-cTsiWnsg9kuEqvTAragWFBICHRUqhPC0x+alJii5D4I=";
             };
             packages = with pkgs; [
               trev.libs.bufHook
