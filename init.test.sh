@@ -292,11 +292,17 @@ test_minimal() (
   cd "$project"
   # nix flake init leaves the template uncommitted and init.sh not executable
   chmod -x init.sh
+  # Pushes go to a local repository whose history the push replaces
+  git init --quiet --bare "$tmp/hello-min-origin.git"
+  git -C "$tmp/upstream" push --quiet "$tmp/hello-min-origin.git" HEAD:main
+  git config --global url."$tmp/hello-min-origin.git".pushInsteadOf https://git.example.com/octo/hello-min.git
   # Forgejo (detected), no GitHub, no Gitea, no Tangled, no Zed, no VS Code, no
-  # Claude Code, no T3 Code, no client, no Android app
-  printf '%s\n' '' n n n n n n n n n | bash init.sh 'Hello Min' 'Says hello'
+  # Claude Code, no T3 Code, no client, no Android app, force push
+  printf '%s\n' '' n n n n n n n n n y | bash init.sh 'Hello Min' 'Says hello'
 
   assert_initialized git.example.com/octo/hello-min hello-min 'Says hello'
+  assert_eq "$(git -C "$tmp/hello-min-origin.git" rev-parse main)" "$(git rev-parse HEAD)" 'pushed main'
+  assert_eq "$(git rev-parse --abbrev-ref 'main@{upstream}')" origin/main 'main upstream'
   assert_eq "$(git log --format=%s)" 'chore: initialize project' commits
   assert_eq "$(git remote)" origin remotes
   assert_eq "$(git remote get-url origin)" https://git.example.com/octo/hello-min.git 'origin remote'
