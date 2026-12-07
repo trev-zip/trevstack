@@ -1,5 +1,6 @@
 {
   "recommendations": [
+    "mkhl.direnv",
     "golang.go",
     "TypeScriptTeam.native-preview",
     "oxc.oxc-vscode",
