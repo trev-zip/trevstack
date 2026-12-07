@@ -5,7 +5,8 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 
-[tool.pyright]
-include = ["test"]
-pythonVersion = "3.14"
-typeCheckingMode = "strict"
+[tool.pyrefly]
+project-includes = ["test"]
+search-path = ["test"]
+python-version = "3.14"
+preset = "strict"

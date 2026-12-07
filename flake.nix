@@ -104,7 +104,7 @@
               # python
               python
               ruff
-              pyright
+              pyrefly
 
               # nix
               nixd
@@ -342,12 +342,12 @@
             packages = with pkgs; [
               python
               ruff
-              pyright
+              pyrefly
             ];
             script = ''
               ruff check
               ruff format --check
-              pyright
+              pyrefly check --min-severity warn
             '';
           };
 

@@ -4,6 +4,7 @@ import queue
 import subprocess
 import threading
 import time
+from typing import override
 
 import harness
 
@@ -34,6 +35,7 @@ class Lines:
 
 
 class ClientTest(harness.IntegrationTestCase):
+    @override
     def setUp(self) -> None:
         super().setUp()
         self.server.signup(USERNAME)

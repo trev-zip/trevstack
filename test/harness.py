@@ -18,6 +18,7 @@ import time
 import unittest
 from dataclasses import dataclass
 from pathlib import Path
+from typing import override
 
 from playwright.sync_api import Browser, Page, Playwright, sync_playwright
 
@@ -155,6 +156,7 @@ class IntegrationTestCase(unittest.TestCase):
 
     server: Server
 
+    @override
     def setUp(self) -> None:
         home = tempfile.TemporaryDirectory()
         self.addCleanup(home.cleanup)
@@ -212,6 +214,7 @@ class BrowserTestCase(IntegrationTestCase):
     page: Page
 
     @classmethod
+    @override
     def setUpClass(cls) -> None:
         super().setUpClass()
         cls.playwright = sync_playwright().start()
@@ -219,6 +222,7 @@ class BrowserTestCase(IntegrationTestCase):
         cls.browser = cls.playwright.chromium.launch()
         cls.addClassCleanup(cls.browser.close)
 
+    @override
     def setUp(self) -> None:
         super().setUp()
         # A service worker would serve cached assets and hide what the server returns.

@@ -7,7 +7,7 @@
     "tombi-toml.tombi",
     "bufbuild.vscode-buf",
     "sqlfluff.vscode-sqlfluff",
-    "ms-pyright.pyright",
+    "meta.pyrefly",
     "charliermarsh.ruff",
     "redhat.vscode-yaml",
     "jnoortheen.nix-ide"

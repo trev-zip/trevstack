@@ -868,7 +868,7 @@ remove_client() {
   fi
   if [[ -d .vscode ]]; then
     remove_block .vscode/settings.json '  // charliermarsh.ruff'
-    sed_inplace -e '/^    "ms-pyright\.pyright",$/d' -e '/^    "charliermarsh\.ruff",$/d' .vscode/extensions.json
+    sed_inplace -e '/^    "meta\.pyrefly",$/d' -e '/^    "charliermarsh\.ruff",$/d' .vscode/extensions.json
   fi
 }
 
@@ -1104,7 +1104,7 @@ validate_project() {
     require_text client/default.nix "description = \"$nix_description\";"
   else
     [[ ! -e client && ! -e test && ! -e pyproject.toml ]] || die 'Replacement validation failed: client files still exist.'
-    ! grep -qE '\./client|client/|#client|\<cargo\>|rust(fmt|c|-analyzer)|\<ruff\>|pyright|python3|protoc-gen-prost|trevrpc-rust|RUSTSEC|^### client$' flake.nix buf.gen.yaml treefmt.toml README.md CONTRIBUTING.md AGENTS.md .agents/skills/fix-vulnerable/SKILL.md || die 'Replacement validation failed: client references remain.'
+    ! grep -qE '\./client|client/|#client|\<cargo\>|rust(fmt|c|-analyzer)|\<ruff\>|pyrefly|python3|protoc-gen-prost|trevrpc-rust|RUSTSEC|^### client$' flake.nix buf.gen.yaml treefmt.toml README.md CONTRIBUTING.md AGENTS.md .agents/skills/fix-vulnerable/SKILL.md || die 'Replacement validation failed: client references remain.'
   fi
   if $keep_android; then
     require_text android/build.gradle.kts "version = \"$version\""
