@@ -30,10 +30,10 @@ Renovate opens automerging fix PRs for vulnerable direct dependencies, so check 
 
 ### Standard library
 
-A `stdlib` finding is fixed by a newer Go release, which this project gets from the `go` in nixpkgs, not from `server/go.mod`. The `toolchain` line in `server/go.mod` is kept equal to nixpkgs-unstable's `go` by a Renovate custom manager, and the `go` line is only the minimum language version, so leave it.
+A `stdlib` finding is fixed by a newer Go release, which this project gets from `trev.go` in trevpkgs, not from `server/go.mod`. trevpkgs gets Go patch releases before nixpkgs-unstable does. Renovate keeps the `toolchain` line in `server/go.mod` at the latest Go release and updates the trevpkgs input along with it, and the `go` line is only the minimum language version, so leave it.
 
-1. Run `nix flake update nixpkgs` to get the patched `go`, then check that `nix develop .#vulnerable -c go version` is at or above the fixed version. If nixpkgs-unstable doesn't have it yet, there is nothing to fix until it does, so tell the user.
-2. Set the `toolchain` line to that version with `go -C server mod edit -toolchain=go<version>`, never higher than the `go` in nixpkgs, then run `nix run .#update-go-deps`.
+1. Check for an open Renovate PR that updates the `toolchain` line first. Without one, run `nix flake update trevpkgs` to get the patched `go`, then check that `nix develop .#vulnerable -c go version` is at or above the fixed version. If trevpkgs doesn't have it yet, there is nothing to fix until it does, so tell the user.
+2. Set the `toolchain` line to that version with `go -C server mod edit -toolchain=go<version>`, then run `nix run .#update-go-deps`.
 
 ## cargo audit
 

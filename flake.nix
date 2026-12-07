@@ -67,7 +67,7 @@
             };
             packages = with pkgs; [
               # go
-              go
+              trev.go
               gopls
               gotools
               golangci-lint
@@ -144,7 +144,7 @@
               trev.renovate
               gradle_9 # gradle --write-locks
               jdk25
-              go # go get
+              trev.go # go get
               cargo # cargo update
               nodejs_26 # npm install
             ];
@@ -152,7 +152,7 @@
 
           vulnerable = pkgs.mkShell {
             packages = with pkgs; [
-              go # for govluncheck
+              trev.go # for govluncheck
               govulncheck # govulncheck ./...
               cargo-audit # cargo-audit audit
               nodejs_26 # npm audit
@@ -205,7 +205,7 @@
 
           update-go-deps = {
             packages = with pkgs; [
-              go
+              trev.go
               gomod2nix.packages.${system}.default
             ];
             script = ''

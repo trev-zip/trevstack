@@ -8,6 +8,7 @@
   "endpoint": "https://trev.zip/api/v1",
   "repositories": ["template/stack"],
   "allowedCommands": [
+    "^nix flake update trevpkgs$",
     "^nix run \\.#update-buf-deps$",
     "^nix run \\.#update-go-deps$",
     "^nix run \\.#update-android-deps$"
@@ -39,16 +40,6 @@
     }
   },
   "customManagers": [
-    {
-      // the go in nixpkgs-unstable, which builds this project
-      "customType": "regex",
-      "managerFilePatterns": ["/(^|/)go\\.mod$/"],
-      "matchStrings": ["toolchain\\s+go(?<currentValue>\\S+)"],
-      "depNameTemplate": "go",
-      "packageNameTemplate": "nix_unstable/go",
-      "datasourceTemplate": "repology",
-      "versioningTemplate": "semver"
-    },
     {
       // shares the trevrpc flake input's datasource, so both land in the same update
       "customType": "regex",
@@ -89,15 +80,21 @@
       }
     },
     {
-      // replaced by the go custom manager
+      // the latest go release. the go that builds this project comes from trevpkgs,
+      // which gets go patch releases before nixpkgs-unstable
       "matchManagers": ["gomod"],
       "matchDepTypes": ["toolchain"],
-      "enabled": false
+      "postUpgradeTasks": {
+        "commands": ["nix flake update trevpkgs", "nix run .#update-go-deps"],
+        "executionMode": "update"
+      }
     },
     {
-      "matchManagers": ["custom.regex"],
-      "matchDepNames": ["go"],
-      "addLabels": ["go"]
+      // trevpkgs' go only gets a new minor version once nixpkgs' go_latest does
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["toolchain"],
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
     },
     {
       "matchManagers": ["npm"],
