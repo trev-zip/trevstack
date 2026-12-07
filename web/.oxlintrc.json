@@ -37,7 +37,8 @@
     "solid/valid-use-server": "error",
     "solid/require-async-server-function": "error",
     "solid/no-invalid-server-capture": "error",
-    "solid/no-browser-globals-in-server-function": "error"
+    "solid/no-browser-globals-in-server-function": "error",
+    "typescript/no-deprecated": "error"
   },
   "ignorePatterns": ["dist/**", "node_modules/**", "gen/**"]
 }

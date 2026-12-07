@@ -1,5 +1,4 @@
-import type { JSX } from "@solidjs/web";
-import { Dynamic } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import type { Component } from "solid-js";
 import { omit } from "solid-js";
 import { twMerge } from "tailwind-merge";
@@ -20,11 +19,12 @@ type IconProps = (IconAsButtonProps | IconAsAnchorProps) & {
 };
 
 export const Icon: Component<IconProps> = (props) => {
+  const Element = dynamic(() => props.as ?? "button");
   const rest = omit(props, "as", "class", "children");
 
   return (
-    <Dynamic component={props.as ?? "button"} class={twMerge(styles.Icon, props.class)} {...rest}>
+    <Element class={twMerge(styles.Icon, props.class)} {...rest}>
       {props.children}
-    </Dynamic>
+    </Element>
   );
 };
