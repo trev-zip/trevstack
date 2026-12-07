@@ -864,9 +864,10 @@ remove_client() {
     sed_inplace "$((cargo_rule_line - 1)),$((cargo_rule_line + 2))d" "$provider_directory/renovate.jsonc"
   done
   if [[ -d .zed ]]; then
-    sed_inplace '/^    "Python": {$/,/^    },$/d' .zed/settings.json
+    sed_inplace -e '/^    "Python": {$/,/^    },$/d' -e '/^    "client\//d' .zed/settings.json
   fi
   if [[ -d .vscode ]]; then
+    sed_inplace '/^    "client\//d' .vscode/settings.json
     remove_block .vscode/settings.json '  // charliermarsh.ruff'
     sed_inplace -e '/^    "meta\.pyrefly",$/d' -e '/^    "charliermarsh\.ruff",$/d' .vscode/extensions.json
   fi
@@ -939,6 +940,12 @@ remove_android() {
   replace_literal 'an Android or Gradle dependency advisory, ' '' .agents/skills/fix-vulnerable/SKILL.md
   replace_literal ', `vulnerable-android`' '' .agents/skills/fix-vulnerable/SKILL.md
   replace_literal ', "android/deps.json"' '' .oxfmtrc.json
+  if [[ -d .zed ]]; then
+    sed_inplace '/^    "android\//d' .zed/settings.json
+  fi
+  if [[ -d .vscode ]]; then
+    sed_inplace '/^    "android\//d' .vscode/settings.json
+  fi
   if [[ -d .tangled ]]; then
     remove_block .tangled/workflows/vulnerable.yaml '  vulnerable-android:' '          nix develop ..#vulnerable --command osv-scanner scan source --lockfile "$lockfile"'
   fi

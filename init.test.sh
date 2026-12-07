@@ -267,6 +267,8 @@ test_application() (
     '"repositories": ["octo/hello-world"]'
   assert_contains .agents/skills/fix-vulnerable/SKILL.md 'govulncheck, cargo audit, npm audit' '## cargo audit' 'RUSTSEC' 'cargo-audit audit' '`vulnerable-rust`' '## osv-scanner' '`vulnerable-android`'
   [[ -d .zed && -d .vscode && -d .github && -d .forgejo && -d client && -d test && -f t3.json ]] || fail 'application files are missing'
+  assert_contains .zed/settings.json '"client/src/gen/**",' '"android/app/src/gen/**",'
+  assert_contains .vscode/settings.json '"client/src/gen/**": true,' '"android/app/src/gen/**": true,'
   assert_eq "$(git ls-files .claude)" .claude/skills 'tracked .claude files'
   assert_eq "$(readlink .claude/skills)" ../.agents/skills '.claude/skills target'
   # The Android app moves to the repository's package
@@ -355,17 +357,18 @@ test_gitea() (
   cd "$project"
   git add -A
   git commit --quiet --message 'Initial commit'
-  # Gitea, GitHub mirror, no Forgejo, Tangled mirror, no Zed, no VS Code, Claude
-  # Code, T3 Code, no client, Android app
+  # Gitea, GitHub mirror, no Forgejo, Tangled mirror, Zed, VS Code, Claude Code,
+  # T3 Code, no client, Android app
   printf '%s\n' Gitea y git@github.com:octo/hello-mirror.git n \
-    y https://tangled.org/@octo.example.com/hello-gitea n n y y n y |
+    y https://tangled.org/@octo.example.com/hello-gitea y y y y n y |
     bash ./init.sh 'Hello Gitea' 'Says hello'
 
   assert_initialized gitea.example.com/octo/hello-gitea hello-gitea 'Says hello'
   assert_eq "$(git remote)" $'github\norigin\ntangled' remotes
   assert_eq "$(git remote get-url github)" git@github.com:octo/hello-mirror.git 'github remote'
   assert_eq "$(git remote get-url tangled)" https://tangled.org/@octo.example.com/hello-gitea 'tangled remote'
-  assert_missing .forgejo .zed .vscode client test
+  assert_missing .forgejo client test
+  [[ -d .zed && -d .vscode ]] || fail 'editor files are missing'
   [[ -L .claude/skills && -f .claude/skills/template-sync/SKILL.md ]] || fail '.claude/skills is missing'
   [[ -f t3.json ]] || fail 't3.json is missing'
   assert_contains README.md \
@@ -390,8 +393,14 @@ test_gitea() (
   assert_lacks .github/workflows/release.yaml client
   assert_lacks .agents/skills/fix-vulnerable/SKILL.md cargo RUSTSEC client
   assert_contains .agents/skills/fix-vulnerable/SKILL.md '(`vulnerable-nix`, `vulnerable-go`, `vulnerable-npm`, `vulnerable-android`)' '## osv-scanner'
+  assert_lacks .zed/settings.json client Python pyrefly ruff
+  assert_lacks .vscode/settings.json client python ruff
+  assert_lacks .vscode/extensions.json pyrefly ruff
+  jq -e '.read_only_files | index("server/gen/**")' .zed/settings.json >/dev/null || fail '.zed/settings.json is not valid JSON'
   # The Android app is kept without the client
   assert_contains AGENTS.md '`server/gen/`, `web/gen/`, or `android/app/src/gen/`'
+  assert_contains .zed/settings.json '"android/app/src/gen/**",'
+  assert_contains .vscode/settings.json '"android/app/src/gen/**": true,'
   assert_contains android/app/build.gradle.kts 'applicationId = "com.example.gitea.octo.hellogitea"'
   assert_contains flake.nix 'android = ./android;' 'trevrpc-kotlin' './android/app/src/gen'
   assert_lacks flake.nix trevrpc-rust

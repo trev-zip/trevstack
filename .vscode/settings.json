@@ -5,6 +5,22 @@
     "*.css": "tailwindcss"
   },
 
+  "files.readonlyInclude": {
+    "android/app/gradle.lockfile": true,
+    "android/app/src/gen/**": true,
+    "android/deps.json": true,
+    "android/settings-gradle.lockfile": true,
+    "buf.lock": true,
+    "client/Cargo.lock": true,
+    "client/src/gen/**": true,
+    "flake.lock": true,
+    "server/gen/**": true,
+    "server/go.sum": true,
+    "server/gomod2nix.toml": true,
+    "web/gen/**": true,
+    "web/package-lock.json": true
+  },
+
   "editor.semanticHighlighting.enabled": true,
 
   "explorer.fileNesting.patterns": {

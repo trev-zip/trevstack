@@ -7,6 +7,22 @@
     "Shell Script": [".envrc*"],
     "TOML": [".sqlfluff"]
   },
+  "read_only_files": [
+    "android/app/gradle.lockfile",
+    "android/app/src/gen/**",
+    "android/deps.json",
+    "android/settings-gradle.lockfile",
+    "buf.lock",
+    "client/Cargo.lock",
+    "client/src/gen/**",
+    "flake.lock",
+    "server/gen/**",
+    "server/go.sum",
+    "server/gomod2nix.toml",
+    "web/gen/**",
+    "web/package-lock.json",
+    "..."
+  ],
   "lsp": {
     "oxlint": {
       "initialization_options": {
