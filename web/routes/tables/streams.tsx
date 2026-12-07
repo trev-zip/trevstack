@@ -40,16 +40,13 @@ export function createStreams() {
 export type StreamsState = ReturnType<typeof createStreams>;
 
 export const Streams: Component<{ state: StreamsState }> = (props) => {
-  const form = props.state.form;
-  const stream = props.state.stream;
-
   const Filters: Component = () => (
-    <Form form={form} class="justify-center">
-      <TextField field={form.field("username")} label="User" />
-      <SelectField field={form.field("source")} label="Source" items={sourceItems} />
-      <DateField field={form.field("start")} label="Start" />
-      <DateField field={form.field("end")} label="End" />
-      <SubmitButton form={form} label="Filter" />
+    <Form form={props.state.form} class="justify-center">
+      <TextField field={props.state.form.field("username")} label="User" />
+      <SelectField field={props.state.form.field("source")} label="Source" items={sourceItems} />
+      <DateField field={props.state.form.field("start")} label="Start" />
+      <DateField field={props.state.form.field("end")} label="End" />
+      <SubmitButton form={props.state.form} label="Filter" />
     </Form>
   );
 
@@ -67,7 +64,7 @@ export const Streams: Component<{ state: StreamsState }> = (props) => {
         <th>Positions</th>
         <th>Distance</th>
       </Table.Header>
-      <Table.Body items={stream.items} loading={stream.loading()}>
+      <Table.Body items={props.state.stream.items} loading={props.state.stream.loading()}>
         {(summary) => (
           <>
             <td class="font-mono tabular-nums">{summary.id.toString()}</td>

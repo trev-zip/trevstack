@@ -122,12 +122,15 @@ export function Chart<T>(props: ChartProps<T>): JSX.Element {
         ref={(el) => (svg = el)}
         width={width()}
         height={height()}
-        class={`${styles.ChartCanvas} block`}
+        class={[styles.ChartCanvas, "block"]}
       />
       <div ref={(el) => (tooltipEl = el)} class={tooltipClass} />
       <Show when={props.data.length === 0}>
         <div
-          class={`${styles.EmptyState} absolute inset-0 flex items-center justify-center text-sm text-foreground-subtle`}
+          class={[
+            styles.EmptyState,
+            "absolute inset-0 flex items-center justify-center text-sm text-foreground-subtle",
+          ]}
         >
           {props.emptyLabel ?? "No data"}
         </div>

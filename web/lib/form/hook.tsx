@@ -1,5 +1,5 @@
 import type { StandardSchemaV1 } from "effect/StandardSchema";
-import { createSignal, onSettled } from "solid-js";
+import { action, createOptimistic, createSignal, onSettled } from "solid-js";
 
 export type StandardSchemaIssue = {
   message: string;
@@ -154,7 +154,8 @@ function createForm<TInput extends object, TOutput>(
   };
   const [errorState, setErrorState] = createSignal<ErrorState>({});
   const [blurred, setBlurred] = createSignal<Record<string, boolean>>({});
-  const [isSubmitting, setIsSubmitting] = createSignal(false);
+  // Set only inside `submit`, so it reverts to false by itself once the submission settles.
+  const [isSubmitting, setIsSubmitting] = createOptimistic(false);
   const [isValidating, setIsValidating] = createSignal(false);
   let validationId = 0;
 
@@ -208,6 +209,14 @@ function createForm<TInput extends object, TOutput>(
     if (config.validation.onMount) void validate(next);
   };
 
+  // One transaction per submission: the writes `onSubmit` makes before its first `await` are held
+  // until the promise it returns settles, then land together. Async values those writes start, such
+  // as a fetch for a new filter, report their own wait through `isPending`.
+  const submit = action(function* (value: TOutput) {
+    setIsSubmitting(true);
+    yield config.onSubmit({ value });
+  });
+
   const handleSubmit = async (): Promise<boolean> => {
     const value = latest;
     setBlurred((current) => {
@@ -219,13 +228,8 @@ function createForm<TInput extends object, TOutput>(
     const result = await validate(value);
     if (!result.valid) return false;
 
-    setIsSubmitting(true);
-    try {
-      await config.onSubmit({ value: result.value });
-      return true;
-    } finally {
-      setIsSubmitting(false);
-    }
+    await submit(result.value);
+    return true;
   };
 
   onSettled(() => {

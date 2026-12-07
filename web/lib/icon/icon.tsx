@@ -10,15 +10,15 @@ type IconProps = Omit<JSX.SvgSVGAttributes<SVGSVGElement>, "class"> & {
 
 const Svg: Component<IconProps> = (props) => {
   const rest = omit(props, "size", "class", "children");
-  const size = props.size ?? 24;
+  const size = () => props.size ?? 24;
 
   return (
     <svg
       {...rest}
       aria-hidden={props["aria-label"] ? undefined : "true"}
       class={twMerge("shrink-0", props.class)}
-      width={size}
-      height={size}
+      width={size()}
+      height={size()}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

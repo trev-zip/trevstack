@@ -41,23 +41,44 @@ export function createPositions() {
 export type PositionsState = ReturnType<typeof createPositions>;
 
 export const Positions: Component<{ state: PositionsState }> = (props) => {
-  const form = props.state.form;
-  const stream = props.state.stream;
-
   const Filters: Component = () => (
-    <Form form={form} class="justify-center">
-      <TextField field={form.field("username")} label="User" />
-      <SelectField field={form.field("source")} label="Source" items={sourceItems} />
-      <NumberField field={form.field("streamId")} label="Stream" min={1} step={1} />
+    <Form form={props.state.form} class="justify-center">
+      <TextField field={props.state.form.field("username")} label="User" />
+      <SelectField field={props.state.form.field("source")} label="Source" items={sourceItems} />
+      <NumberField field={props.state.form.field("streamId")} label="Stream" min={1} step={1} />
       <div class="grid grid-cols-2 gap-2">
-        <NumberField field={form.field("minX")} label="Min X" min={0} max={1} step={0.01} />
-        <NumberField field={form.field("maxX")} label="Max X" min={0} max={1} step={0.01} />
-        <NumberField field={form.field("minY")} label="Min Y" min={0} max={1} step={0.01} />
-        <NumberField field={form.field("maxY")} label="Max Y" min={0} max={1} step={0.01} />
+        <NumberField
+          field={props.state.form.field("minX")}
+          label="Min X"
+          min={0}
+          max={1}
+          step={0.01}
+        />
+        <NumberField
+          field={props.state.form.field("maxX")}
+          label="Max X"
+          min={0}
+          max={1}
+          step={0.01}
+        />
+        <NumberField
+          field={props.state.form.field("minY")}
+          label="Min Y"
+          min={0}
+          max={1}
+          step={0.01}
+        />
+        <NumberField
+          field={props.state.form.field("maxY")}
+          label="Max Y"
+          min={0}
+          max={1}
+          step={0.01}
+        />
       </div>
-      <DateField field={form.field("start")} label="Start" />
-      <DateField field={form.field("end")} label="End" />
-      <SubmitButton form={form} label="Filter" />
+      <DateField field={props.state.form.field("start")} label="Start" />
+      <DateField field={props.state.form.field("end")} label="End" />
+      <SubmitButton form={props.state.form} label="Filter" />
     </Form>
   );
 
@@ -74,7 +95,7 @@ export const Positions: Component<{ state: PositionsState }> = (props) => {
         <th>X</th>
         <th>Y</th>
       </Table.Header>
-      <Table.Body items={stream.items} loading={stream.loading()}>
+      <Table.Body items={props.state.stream.items} loading={props.state.stream.loading()}>
         {(cursor) => (
           <>
             <td class="text-sm text-foreground-subtle tabular-nums">

@@ -32,7 +32,7 @@ const Logo: Component<ComponentProps<typeof Layers>> = (props) => (
 );
 
 const links = [
-  { href: "/", label: "Home", end: true },
+  { href: "/", label: "Home" },
   { href: "/forms", label: "Forms" },
   { href: "/tables", label: "Tables" },
   { href: "/metrics", label: "Metrics" },
@@ -45,7 +45,6 @@ const NavigationLinks: Component<NavigationProps> = (props) => (
   <For each={links}>
     {(link) => (
       <NavLink
-        end={link.end}
         href={link.href}
         onClick={props.onNavigate}
         class={props.mobile ? "rounded-lg px-3 py-3" : "whitespace-nowrap"}

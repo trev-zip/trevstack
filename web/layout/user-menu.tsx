@@ -37,7 +37,7 @@ export const UserMenu: Component<UserMenuProps> = (props) => {
         aria-expanded={isOpen() ? "true" : "false"}
         popovertarget={popoverId}
         style={{ "anchor-name": anchorName }}
-        class={`${styles.Trigger} ${isOpen() ? styles.TriggerOpen : ""}`}
+        class={styles.Trigger}
       >
         <User />
         <span class="hidden max-w-32 truncate text-sm md:block">{subject()}</span>
@@ -48,6 +48,7 @@ export const UserMenu: Component<UserMenuProps> = (props) => {
         popover="auto"
         role="group"
         aria-label="Account actions"
+        // oxlint-disable-next-line solid/style-prop -- position-anchor is CSS anchor positioning
         style={{ "position-anchor": anchorName }}
         class={styles.Panel}
         onToggle={(event) => setIsOpen(event.newState === "open")}

@@ -1,6 +1,7 @@
 import { Card } from "$lib/card";
 import type { JSX } from "@solidjs/web";
 import { Errored, Loading, type ParentComponent } from "solid-js";
+import { twMerge } from "tailwind-merge";
 
 type ChartCardProps = {
   title: string;
@@ -16,7 +17,7 @@ type ChartCardProps = {
 export const ChartCard: ParentComponent<ChartCardProps> = (props) => {
   const Placeholder = (placeholder: { class: string; children: string }) => (
     <div
-      class={`flex items-center justify-center text-sm ${placeholder.class}`}
+      class={["flex items-center justify-center text-sm", placeholder.class]}
       style={{ height: `${props.height}px` }}
     >
       {placeholder.children}
@@ -24,7 +25,7 @@ export const ChartCard: ParentComponent<ChartCardProps> = (props) => {
   );
 
   return (
-    <Card class={`p-4 ${props.class ?? ""}`}>
+    <Card class={twMerge("p-4", props.class)}>
       <div class="mb-3 flex items-center justify-between gap-2">
         <h2 class="font-semibold text-foreground">{props.title}</h2>
         {props.controls}

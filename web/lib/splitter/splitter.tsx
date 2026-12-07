@@ -14,18 +14,12 @@ type PanelDefinition = {
 type SplitterContextValue = {
   root: () => HTMLDivElement | undefined;
   size: () => number;
-  min: number;
-  max: number;
+  min: () => number;
+  max: () => number;
   setSize: (size: number) => void;
 };
 
 const SplitterContext = createContext<SplitterContextValue>();
-
-const useSplitter = () => {
-  const context = useContext(SplitterContext);
-  if (!context) throw new Error("Splitter components must be used within Splitter.Root");
-  return context;
-};
 
 type RootProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class"> & {
   class?: string;
@@ -36,9 +30,9 @@ type RootProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class"> & {
 export const Root: Component<RootProps> = (props) => {
   const rest = omit(props, "defaultSize", "panels", "class", "children");
   const firstPanel = () => props.panels[0] ?? { id: "first" };
-  const min = firstPanel().minSize ?? 10;
-  const max = firstPanel().maxSize ?? 90;
-  const clamp = (size: number) => Math.min(max, Math.max(min, size));
+  const min = () => firstPanel().minSize ?? 10;
+  const max = () => firstPanel().maxSize ?? 90;
+  const clamp = (size: number) => Math.min(max(), Math.max(min(), size));
   const [size, setSize] = createSignal(clamp(props.defaultSize?.[0] ?? 25));
   let root: HTMLDivElement | undefined;
 
@@ -74,7 +68,7 @@ type ResizeTriggerProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "cla
 };
 
 export const ResizeTrigger: Component<ResizeTriggerProps> = (props) => {
-  const splitter = useSplitter();
+  const splitter = useContext(SplitterContext);
   const rest = omit(props, "id", "class");
   const updateFromPointer = (clientX: number) => {
     const root = splitter.root();
@@ -92,8 +86,8 @@ export const ResizeTrigger: Component<ResizeTriggerProps> = (props) => {
       role="separator"
       aria-label={props["aria-label"] ?? "Resize panels"}
       aria-orientation="vertical"
-      aria-valuemin={splitter.min}
-      aria-valuemax={splitter.max}
+      aria-valuemin={splitter.min()}
+      aria-valuemax={splitter.max()}
       aria-valuenow={Math.round(splitter.size())}
       class={twMerge(styles.ResizeTrigger, props.class)}
       data-orientation="horizontal"
@@ -118,8 +112,8 @@ export const ResizeTrigger: Component<ResizeTriggerProps> = (props) => {
         const step = event.shiftKey ? 10 : 1;
         if (event.key === "ArrowLeft") splitter.setSize(splitter.size() - step);
         else if (event.key === "ArrowRight") splitter.setSize(splitter.size() + step);
-        else if (event.key === "Home") splitter.setSize(splitter.min);
-        else if (event.key === "End") splitter.setSize(splitter.max);
+        else if (event.key === "Home") splitter.setSize(splitter.min());
+        else if (event.key === "End") splitter.setSize(splitter.max());
         else return;
         event.preventDefault();
       }}

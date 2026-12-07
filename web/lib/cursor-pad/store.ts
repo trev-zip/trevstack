@@ -1,7 +1,7 @@
 import type { Cursor } from "$gen/cursor/v1/cursor_pb";
 import type { ShareResponse } from "$gen/cursor/v1/share_pb";
 import type { WatchResponse } from "$gen/cursor/v1/watch_pb";
-import { createStore, getOwner, onCleanup } from "solid-js";
+import { createStore, getOwner, markRaw, onSettled } from "solid-js";
 
 /** A position on the pad, in fractions of its width and height from its top-left corner. */
 export type PadPoint = { x: number; y: number };
@@ -55,16 +55,19 @@ export function createCursorStore(options: CursorStoreOptions = {}): CursorStore
 
   const move = (id: string, username: string, point: PadPoint) => {
     const updatedAt = now();
+    // A trail point is a value that never changes, so the store keeps it as is rather than
+    // tracking its coordinates; dropping the oldest moves every point to a new index anyway.
+    const trailPoint = markRaw({ x: point.x, y: point.y });
     setCursors((draft) => {
       const cursor = draft.find((candidate) => candidate.id === id);
       if (!cursor) {
-        draft.push({ id, username, ...point, trail: [point], updatedAt });
+        draft.push({ id, username, ...point, trail: [trailPoint], updatedAt });
         return;
       }
       cursor.x = point.x;
       cursor.y = point.y;
       cursor.updatedAt = updatedAt;
-      cursor.trail.push(point);
+      cursor.trail.push(trailPoint);
       if (cursor.trail.length > trailLength)
         cursor.trail.splice(0, cursor.trail.length - trailLength);
     });
@@ -81,8 +84,10 @@ export function createCursorStore(options: CursorStoreOptions = {}): CursorStore
   };
 
   if (getOwner()) {
-    const interval = setInterval(prune, PRUNE_INTERVAL_MS);
-    onCleanup(() => clearInterval(interval));
+    onSettled(() => {
+      const interval = setInterval(prune, PRUNE_INTERVAL_MS);
+      return () => clearInterval(interval);
+    });
   }
 
   return {

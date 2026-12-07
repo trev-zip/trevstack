@@ -1,39 +1,26 @@
 import { useLinkState, type TypedPath } from "@solidjs/router";
-import { dynamic, type JSX } from "@solidjs/web";
+import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { twMerge } from "tailwind-merge";
 
-type NavLinkAsRouterProps = Omit<JSX.AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "state"> & {
-  as?: never;
+type NavLinkProps = Omit<JSX.AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "state"> & {
   href: string | TypedPath;
   state?: unknown;
   activeClass?: string;
   inactiveClass?: string;
-  end?: boolean;
 };
-
-type NavLinkAsAnchorProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {
-  as: "a";
-  activeClass?: never;
-  end?: never;
-  inactiveClass?: never;
-};
-
-type NavLinkProps = NavLinkAsRouterProps | NavLinkAsAnchorProps;
 
 const baseClass =
   "inline-flex px-1 text-sm text-foreground-subtle transition-colors hover:text-foreground";
 const activeClass = "text-foreground";
-const Anchor = dynamic(() => "a");
 
+/**
+ * A link styled by whether the location is at or under its path. A link to the root is active
+ * only at the root.
+ */
 export const NavLink = (props: NavLinkProps) => {
-  if (props.as === "a") {
-    const rest = omit(props, "as", "class");
-    return <Anchor {...rest} class={twMerge(baseClass, props.class as never)} />;
-  }
-
-  const link = useLinkState(() => props.href, { end: props.end });
-  const rest = omit(props, "as", "href", "state", "class", "activeClass", "inactiveClass", "end");
+  const link = useLinkState(() => props.href);
+  const rest = omit(props, "href", "state", "class", "activeClass", "inactiveClass");
 
   return (
     <a

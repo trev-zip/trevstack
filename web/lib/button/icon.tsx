@@ -20,11 +20,10 @@ type IconProps = (IconAsButtonProps | IconAsAnchorProps) & {
 };
 
 export const Icon: Component<IconProps> = (props) => {
-  const component = props.as ?? "button";
   const rest = omit(props, "as", "class", "children");
 
   return (
-    <Dynamic component={component} class={twMerge(styles.Icon, props.class)} {...rest}>
+    <Dynamic component={props.as ?? "button"} class={twMerge(styles.Icon, props.class)} {...rest}>
       {props.children}
     </Dynamic>
   );

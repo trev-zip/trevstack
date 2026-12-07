@@ -23,7 +23,7 @@ export const AppToaster: Component = () => (
           aria-hidden="true"
         />
         <div
-          class={`${styles.toastIcon} flex h-6 w-6 shrink-0 items-center justify-center`}
+          class={[styles.toastIcon, "flex h-6 w-6 shrink-0 items-center justify-center"]}
           aria-hidden="true"
         >
           {renderToastIcon(toast.type)}

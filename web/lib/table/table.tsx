@@ -56,7 +56,9 @@ type TableContextValue = {
   ref: () => HTMLDivElement | undefined;
   columns: () => string[];
   scrollMode: () => TableScrollMode;
-  onScroll?: (start: number, end: number) => void;
+  /** Whether the table has an `onScroll` handler. */
+  hasOnScroll: () => boolean;
+  onScroll: (start: number, end: number) => void;
   setHeader: (element: HTMLTableSectionElement) => void;
   setBody: (element: HTMLTableSectionElement) => void;
   /** Scrolls the header or body sideways to match the other, which scrolled. */
@@ -69,15 +71,6 @@ type FixedRowVirtualizer = {
 };
 
 const TableContext = createContext<TableContextValue>();
-
-const useTableContext = (componentName: string) => {
-  const context = useContext(TableContext);
-  if (!context) {
-    throw new Error(`${componentName} must be used within Table.Table`);
-  }
-
-  return context;
-};
 
 const createFixedRowVirtualizer = (options: {
   count: () => number;
@@ -227,7 +220,8 @@ const Table: Component<TableProps> = (props) => {
         ref: () => parentRef,
         columns: () => props.columns,
         scrollMode,
-        onScroll: props.onScroll,
+        hasOnScroll: () => props.onScroll !== undefined,
+        onScroll: (start, end) => props.onScroll?.(start, end),
         setHeader: (element) => (headerRef = element),
         setBody: (element) => (bodyRef = element),
         syncScrollLeft,
@@ -250,7 +244,7 @@ const Table: Component<TableProps> = (props) => {
 };
 
 const Header: Component<HeaderProps> = (props) => {
-  const table = useTableContext("Table.Header");
+  const table = useContext(TableContext);
 
   return (
     <thead
@@ -276,7 +270,7 @@ const Header: Component<HeaderProps> = (props) => {
 };
 
 const Body = <T extends unknown>(props: BodyProps<T>): JSX.Element => {
-  const table = useTableContext("Table.Rows");
+  const table = useContext(TableContext);
   let bodyRef: HTMLTableSectionElement | undefined;
   let lastStart = -1;
   let lastEnd = -1;
@@ -287,11 +281,11 @@ const Body = <T extends unknown>(props: BodyProps<T>): JSX.Element => {
     lastStart = start;
     lastEnd = end;
 
-    if (!table.onScroll) return;
+    if (!table.hasOnScroll()) return;
     if (onScrollTimeout) clearTimeout(onScrollTimeout);
     onScrollTimeout = setTimeout(() => {
       onScrollTimeout = undefined;
-      table.onScroll?.(start, end);
+      table.onScroll(start, end);
     }, 100);
   };
 

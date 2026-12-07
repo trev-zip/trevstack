@@ -22,12 +22,6 @@ type TabsContextValue = {
 
 const TabsContext = createContext<TabsContextValue>();
 
-const useTabs = () => {
-  const context = useContext(TabsContext);
-  if (!context) throw new Error("Tabs components must be used within Tabs.Root");
-  return context;
-};
-
 type RootProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class"> & {
   class?: string;
   value?: string;
@@ -68,7 +62,7 @@ type ListProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class"> & {
 type IndicatorRect = { x: number; y: number; width: number; height: number };
 
 export const List: Component<ListProps> = (props) => {
-  const tabs = useTabs();
+  const tabs = useContext(TabsContext);
   const rest = omit(props, "class", "children", "onKeyDown");
   const [list, setList] = createSignal<HTMLDivElement>();
   const [indicator, setIndicator] = createSignal<IndicatorRect>();
@@ -145,7 +139,10 @@ export const List: Component<ListProps> = (props) => {
         aria-hidden="true"
         data-tabs-indicator=""
         hidden={!indicator()}
-        class={`${styles.indicator} pointer-events-none absolute top-0 left-0 rounded-md bg-fill-subtle shadow-sm`}
+        class={[
+          styles.indicator,
+          "pointer-events-none absolute top-0 left-0 rounded-md bg-fill-subtle shadow-sm",
+        ]}
         style={{
           transform: `translate3d(${indicator()?.x ?? 0}px, ${indicator()?.y ?? 0}px, 0)`,
           width: `${indicator()?.width ?? 0}px`,
@@ -163,7 +160,7 @@ type TriggerProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "class" | 
 };
 
 export const Trigger: Component<TriggerProps> = (props) => {
-  const tabs = useTabs();
+  const tabs = useContext(TabsContext);
   const rest = omit(props, "class", "value", "onClick");
   const active = () => tabs.value() === props.value;
 
@@ -195,7 +192,7 @@ type ContentProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "class" | "id"> & {
 };
 
 export const Content: Component<ContentProps> = (props) => {
-  const tabs = useTabs();
+  const tabs = useContext(TabsContext);
   const rest = omit(props, "class", "children", "value");
   const active = () => tabs.value() === props.value;
   // Only animate panels that have been hidden, so the initial panel doesn't fade in on load.

@@ -1,4 +1,4 @@
-.TriggerOpen {
+.Trigger[aria-expanded="true"] {
   background: var(--color-fill-subtle);
 }
 

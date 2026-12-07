@@ -34,11 +34,8 @@ type DrawerContextValue = {
 
 const DrawerContext = createContext<DrawerContextValue>();
 
-export const useDrawer = () => {
-  const context = useContext(DrawerContext);
-  if (!context) throw new Error("Drawer components must be used within Drawer.Root");
-  return context;
-};
+/** The enclosing `Drawer.Root`, for opening and closing it from inside. */
+export const useDrawer = () => useContext(DrawerContext);
 
 type RootProps = {
   children?: JSX.Element;
@@ -286,13 +283,17 @@ export const Content: Component<ContentProps> = (props) => {
         {...contentProps}
         ref={setContent}
         class={twMerge(
-          `${styles.content} flex overflow-hidden border-line-subtle bg-surface shadow-xl`,
+          styles.content,
+          "flex overflow-hidden border-line-subtle bg-surface shadow-xl",
           props.class,
         )}
       >
         <div
           aria-hidden="true"
-          class={`${styles.handle} flex shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing`}
+          class={[
+            styles.handle,
+            "flex shrink-0 cursor-grab touch-none items-center justify-center active:cursor-grabbing",
+          ]}
           onPointerDown={(event) => {
             if (event.button !== 0) return;
             event.currentTarget.setPointerCapture(event.pointerId);
@@ -328,10 +329,13 @@ export const Content: Component<ContentProps> = (props) => {
           }}
           onPointerCancel={settle}
         >
-          <div class={`${styles.grip} rounded-full bg-fill-strong`} />
+          <div class={[styles.grip, "rounded-full bg-fill-strong"]} />
         </div>
         <div
-          class={`${styles.body} flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto overscroll-contain`}
+          class={[
+            styles.body,
+            "flex min-h-0 min-w-0 flex-col gap-4 overflow-y-auto overscroll-contain",
+          ]}
         >
           {props.children}
         </div>

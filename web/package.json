@@ -38,6 +38,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/d3": "^7.4.3",
     "@types/node": "^26.6.11",
+    "eslint-plugin-solid": "^0.20.1",
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
