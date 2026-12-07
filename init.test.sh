@@ -284,6 +284,9 @@ test_application() (
   assert_contains AGENTS.md '`server/gen/`, `web/gen/`, `client/src/gen/`, or `android/app/src/gen/`'
   assert_contains README.md '- [android](android/README.md)'
   assert_contains .github/renovate.jsonc 'update-android-deps' '"zip.trev.trevrpc:**",'
+  assert_contains .github/workflows/release.yaml 'tags: ["server/v*", "client/v*", "android/v*"]' 'packages.x86_64-linux.android'
+  assert_contains .forgejo/workflows/release.yaml 'tags: ["server/v*", "client/v*", "android/v*"]' 'packages.x86_64-linux.android'
+  assert_contains .oxfmtrc.json '"android/deps.json"'
 )
 
 test_minimal() (
@@ -337,6 +340,11 @@ test_minimal() (
   assert_contains .forgejo/renovate.jsonc '"^nix run \\.#update-go-deps$"'
   assert_lacks .forgejo/labeler.yaml kotlin
   assert_lacks .forgejo/workflows/vulnerable.yaml osv-scanner android
+  assert_contains .forgejo/workflows/release.yaml 'tags: ["server/v*"]'
+  assert_lacks .forgejo/workflows/release.yaml android ANDROID
+  assert_contains .oxfmtrc.json '"ignorePatterns": ["gomod2nix.toml"]'
+  assert_lacks server/main.go Android
+  assert_lacks server/README.md Android
   assert_contains .agents/skills/fix-vulnerable/SKILL.md 'runs govulncheck, npm audit, flake-checker' '## govulncheck' '## npm audit' '## flake-checker'
   assert_lacks .agents/skills/fix-vulnerable/SKILL.md cargo RUSTSEC client osv-scanner Android android gradle
 )
@@ -388,6 +396,7 @@ test_gitea() (
   assert_contains flake.nix 'android = ./android;' 'trevrpc-kotlin' './android/app/src/gen'
   assert_lacks flake.nix trevrpc-rust
   assert_contains .gitea/renovate.jsonc 'update-android-deps'
+  assert_contains .github/workflows/release.yaml 'tags: ["server/v*", "android/v*"]' 'packages.x86_64-linux.android'
   assert_lacks .gitea/renovate.jsonc cargo
 )
 

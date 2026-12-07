@@ -938,12 +938,18 @@ remove_android() {
   replace_literal 'npm audit, osv-scanner, flake-checker' 'npm audit, flake-checker' .agents/skills/fix-vulnerable/SKILL.md
   replace_literal 'an Android or Gradle dependency advisory, ' '' .agents/skills/fix-vulnerable/SKILL.md
   replace_literal ', `vulnerable-android`' '' .agents/skills/fix-vulnerable/SKILL.md
+  replace_literal ', "android/deps.json"' '' .oxfmtrc.json
   if [[ -d .tangled ]]; then
     remove_block .tangled/workflows/vulnerable.yaml '  vulnerable-android:' '          nix develop ..#vulnerable --command osv-scanner scan source --lockfile "$lockfile"'
   fi
   for provider_directory in .github .gitea .forgejo; do
     [[ -d $provider_directory ]] || continue
     remove_block "$provider_directory/workflows/vulnerable.yaml" '  android:' '          osv-scanner scan source --lockfile "$lockfile"'
+    # Gitea's release workflow has no Android job
+    if [[ $provider_directory != .gitea ]]; then
+      replace_literal ', "android/v*"' '' "$provider_directory/workflows/release.yaml"
+      remove_block "$provider_directory/workflows/release.yaml" '  android:' '            packages.x86_64-linux.android'
+    fi
     remove_block "$provider_directory/labeler.yaml" 'kotlin:'
     rule_line=$(grep -n -m 1 -F '"matchManagers": ["gradle", "gradle-wrapper"],' "$provider_directory/renovate.jsonc" | cut -d: -f1 || true)
     if [[ -z $rule_line || $(sed -n "$((rule_line - 1))p;$((rule_line + 7))p" "$provider_directory/renovate.jsonc") != $'    {\n    },' ]]; then
@@ -1084,7 +1090,8 @@ generate_code() {
 
 # Checks that the replacements took effect.
 validate_project() {
-  local file
+  local file provider_directory
+  local -a android_files
   require_text README.md "$readme_heading"
   require_text README.md "$description"
   require_text README.md '## using'
@@ -1115,7 +1122,11 @@ validate_project() {
     [[ -f android/app/src/main/kotlin/${target_package//.//}/MainActivity.kt ]] || die 'Replacement validation failed: the Android package was not moved.'
   else
     [[ ! -e android ]] || die 'Replacement validation failed: Android files still exist.'
-    ! grep -qE '\./android|android/|#android|ktlint|gradle|trevrpc-kotlin|java_package|zip\.trev\.trevrpc|osv-scanner' flake.nix buf.gen.yaml treefmt.toml README.md CONTRIBUTING.md AGENTS.md .gitignore .gitattributes .agents/skills/fix-vulnerable/SKILL.md || die 'Replacement validation failed: Android references remain.'
+    android_files=(flake.nix buf.gen.yaml treefmt.toml README.md CONTRIBUTING.md AGENTS.md .gitignore .gitattributes .oxfmtrc.json .agents/skills/fix-vulnerable/SKILL.md server/main.go server/README.md)
+    for provider_directory in .github .gitea .forgejo; do
+      [[ -d $provider_directory ]] && android_files+=("$provider_directory/workflows/release.yaml")
+    done
+    ! grep -qE '[Aa]ndroid|ANDROID|ktlint|gradle|trevrpc-kotlin|java_package|zip\.trev\.trevrpc|osv-scanner' "${android_files[@]}" || die 'Replacement validation failed: Android references remain.'
   fi
   require_text web/default.nix "version = \"$version\";"
   require_text server/default.nix "version = \"$version\";"
