@@ -7,22 +7,23 @@
 [![solidjs](https://shields.trev.zip/badge/dynamic/json?url=https://trev.zip/template/stack/raw/branch/main/web/package.json&query=%24.dependencies.solid-js&logo=solid&logoColor=%23bac2de&label=version&labelColor=%23313244&color=%232C4F7C)](https://www.solidjs.com/)
 [![rust](https://shields.trev.zip/badge/dynamic/toml?url=https://trev.zip/template/stack/raw/branch/main/client/Cargo.toml&query=%24.package.rust-version&logo=rust&logoColor=%23bac2de&label=version&labelColor=%23313244&color=%23D34516)](https://releases.rs/)
 
-TrevStack is a template for full-stack applications built with Go, Rust, SolidJS, and [TrevRPC](https://trev.zip/llc/TrevRPC).
-A new project starts out as a working app: a server, a web app, and a command-line client that share
-one typed API. The build, test, CI, and release setup around them comes included, all driven by
-[Nix](https://nixos.org/).
+TrevStack is a template for full-stack applications built with Go, Rust, SolidJS, Kotlin, and
+[TrevRPC](https://trev.zip/llc/TrevRPC). A new project starts out as a working app: a server, a web
+app, a command-line client, and an Android app that share one typed API. The build, test, CI, and
+release setup around them comes included, all driven by [Nix](https://nixos.org/).
 
-The example app shares the cursors of every signed-in user. Each page of the web app and each
-subcommand of the client shows a different kind of RPC: unary, server streaming, client streaming,
-and bidirectional streaming, so there is a working example of each to build from.
+The example app shares the cursors of every signed-in user. Each page of the web app, each
+subcommand of the client, and each mode of the Android app shows a different kind of RPC: unary,
+server streaming, client streaming, and bidirectional streaming, so there is a working example of
+each to build from.
 
 part of [trev.zip/template](https://trev.zip/template)
 
 ## features
 
 - **api**: Protobuf definitions in [`proto/`](proto) are the source of truth. `buf generate` turns
-  them into typed Go, TypeScript, and Rust code, and the server and web app both check requests
-  against their [`buf.validate`](https://buf.build/bufbuild/protovalidate) rules.
+  them into typed Go, TypeScript, Rust, and Kotlin code, and the server and web app both check
+  requests against their [`buf.validate`](https://buf.build/bufbuild/protovalidate) rules.
 - **[server](server/README.md)**: a single Go binary that serves the API and the embedded web app
   over QUIC, and falls back to TCP when UDP is blocked. It comes with an embedded SQLite database
   and its migrations, session authentication, rate limiting, OpenTelemetry traces, metrics, and logs,
@@ -33,13 +34,17 @@ part of [trev.zip/template](https://trev.zip/template)
   same rules as the server. Light and dark themes use [Catppuccin](https://catppuccin.com/) colors.
 - **[client](client/README.md)**: a Rust command-line client that turns the terminal into a live
   cursor pad, and reads and writes plain lines when scripted.
-- **nix**: a flake with the development shell, reproducible builds, cross-compiled binaries,
-  container images, and `nix fmt`. `nix flake check` runs every build, linter, and test, including
-  Playwright integration tests that drive the real server, client, and web app.
+- **[android](android/README.md)**: a Kotlin and Jetpack Compose app that turns the screen into a
+  touch cursor pad. It calls the API over HTTP/3 through
+  [Cronet](https://developer.android.com/develop/connectivity/cronet), and builds into an APK that
+  releases sign with your key.
+- **nix**: a flake with the development shell, reproducible builds, cross-compiled binaries, an
+  Android APK, container images, and `nix fmt`. `nix flake check` runs every build, linter, and test,
+  including Playwright integration tests that drive the real server, client, and web app.
 - **automation**: workflows for GitHub, Gitea, and Forgejo. They check every push and pull request,
   label pull requests, update dependencies with [Renovate](https://docs.renovatebot.com/), scan for
   vulnerabilities each week, bump versions with [bumper](https://trev.zip/llc/bumper), and publish
-  releases and container images.
+  releases, container images, and the Android APK.
 - **editors**: settings and recommended extensions for [Zed](https://zed.dev/) and
   [VS Code](https://code.visualstudio.com/).
 
@@ -64,13 +69,16 @@ bash init.sh "Title" "Description"
 - which forge hosts `origin`, GitHub, Gitea, or Forgejo, and whether the project also has a
   repository on each of the others
 - whether you use Zed and VS Code
-- whether to keep the Rust client
+- whether to keep the Rust client and the Android app
 
 It then:
 
 - renames the project after its title everywhere, from the Go module to the package names
+- moves the Android app to a Java package, which is also its application ID, derived from the
+  repository's location, such as `com.github.alice.app` for `github.com/alice/app`
 - sets the description and resets every version to `0.0.1`
-- removes the configuration of forges and editors you don't use, and the client if you don't keep it
+- removes the configuration of forges and editors you don't use, and the client and Android
+  app if you don't keep them
 - regenerates the API code
 - replaces the Git history with one `chore: initialize project` commit
 

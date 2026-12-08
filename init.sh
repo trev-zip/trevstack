@@ -931,6 +931,7 @@ remove_android() {
     -e '/^android\/app\/src\/gen\/\*\* linguist-generated=true$/d' \
     .gitattributes
   sed_inplace '/^nix build \.#android$/d' CONTRIBUTING.md
+  remove_block CONTRIBUTING.md 'install the Android app on a device or emulator:' '```'
   remove_block CONTRIBUTING.md 'after changing `android/gradle/libs.versions.toml`, update the Gradle lock files and `android/deps.json`:' '```'
   sed_inplace \
     -e '/^(cd android && /d' \

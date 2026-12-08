@@ -118,9 +118,9 @@ Certified Android devices install apps only from
 Play. Register the app's package name, `applicationId` in [`app/build.gradle.kts`](app/build.gradle.kts),
 with the SHA-256 fingerprint of your key, which `keytool -list -v -keystore release.jks` prints, on the
 Android developer verification page of the Google Play Console, or in the Android Developer Console
-if you don't publish on Google Play. Each package name belongs to one developer, and
-`zip.trev.template.stack` is the template's, so change `applicationId` in a project created from it
-before registering.
+if you don't publish on Google Play. Each package name belongs to one developer, and the app's comes
+from the location of its repository, such as `com.github.alice.app` for `github.com/alice/app`, so
+if someone else has registered it, change `applicationId` before registering yours.
 
 ### layout
 

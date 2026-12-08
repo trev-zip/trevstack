@@ -33,7 +33,13 @@ nix run .#server
 run the client with optional arguments:
 
 ```sh
-nix run .#client -- alice 10
+nix run .#client -- watch
+```
+
+install the Android app on a device or emulator:
+
+```sh
+gradle -p android installDebug
 ```
 
 ### format
