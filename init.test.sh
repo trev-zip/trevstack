@@ -235,9 +235,10 @@ test_application() (
   git commit --quiet --message 'Initial commit'
   # The build sandbox has no /usr/bin/env for the shebang
   # GitHub (detected), no Gitea, Forgejo mirror, Tangled mirror, Zed, VS Code,
-  # Claude Code, T3 Code, client, Android app
+  # Claude Code, T3 Code, pi reviews with a custom model, client, Android app
   printf '%s\n' '' n y https://git.example.com/octo/hello-world \
-    y octo.example.com@knot.example.com:did:plc:abcdefghijklmnopqrstuvwx '' '' '' '' '' '' |
+    y octo.example.com@knot.example.com:did:plc:abcdefghijklmnopqrstuvwx '' '' '' '' \
+    '' claude-sonnet-5-5 '' '' |
     bash ./init.sh 'Hello World' "$description"
 
   assert_initialized github.com/octo/hello-world hello-world 'Says \"hi\" to ${USER} \\o/'
@@ -265,6 +266,8 @@ test_application() (
   assert_contains .forgejo/renovate.jsonc \
     '"endpoint": "https://git.example.com/api/v1"' \
     '"repositories": ["octo/hello-world"]'
+  assert_contains .forgejo/workflows/review.yaml 'model: claude-sonnet-5-5'
+  [[ -f .forgejo/CODEOWNERS && -f .forgejo/prompts/review.md ]] || fail 'review files are missing'
   assert_contains .agents/skills/fix-vulnerable/SKILL.md 'govulncheck, cargo audit, npm audit' '## cargo audit' 'RUSTSEC' 'cargo-audit audit' '`vulnerable-rust`' '## osv-scanner' '`vulnerable-android`'
   [[ -d .zed && -d .vscode && -d .github && -d .forgejo && -d client && -d test && -f t3.json ]] || fail 'application files are missing'
   assert_contains .zed/settings.json '"client/src/gen/**",' '"android/app/src/gen/**",'
@@ -302,8 +305,8 @@ test_minimal() (
   git -C "$tmp/upstream" push --quiet "$tmp/hello-min-origin.git" HEAD:main
   git config --global url."$tmp/hello-min-origin.git".pushInsteadOf https://git.example.com/octo/hello-min.git
   # Forgejo (detected), no GitHub, no Gitea, no Tangled, no Zed, no VS Code, no
-  # Claude Code, no T3 Code, no client, no Android app, force push
-  printf '%s\n' '' n n n n n n n n n y | bash init.sh 'Hello Min' 'Says hello'
+  # Claude Code, no T3 Code, no pi reviews, no client, no Android app, force push
+  printf '%s\n' '' n n n n n n n n n n y | bash init.sh 'Hello Min' 'Says hello'
 
   assert_initialized git.example.com/octo/hello-min hello-min 'Says hello'
   assert_eq "$(git -C "$tmp/hello-min-origin.git" rev-parse main)" "$(git rev-parse HEAD)" 'pushed main'
@@ -311,7 +314,8 @@ test_minimal() (
   assert_eq "$(git log --format=%s)" 'chore: initialize project' commits
   assert_eq "$(git remote)" origin remotes
   assert_eq "$(git remote get-url origin)" https://git.example.com/octo/hello-min.git 'origin remote'
-  assert_missing .github .gitea .tangled .zed .vscode .claude t3.json client test pyproject.toml android
+  assert_missing .github .gitea .tangled .zed .vscode .claude t3.json client test pyproject.toml android \
+    .forgejo/workflows/review.yaml .forgejo/CODEOWNERS .forgejo/prompts
   [[ -f .agents/skills/template-sync/SKILL.md ]] || fail '.agents/skills is missing'
   assert_contains README.md \
     'https://git.example.com/octo/hello-min/actions?workflow=check.yaml' \
@@ -409,6 +413,56 @@ test_gitea() (
   assert_lacks .gitea/renovate.jsonc cargo
 )
 
+test_configure_review() (
+  mkdir "$tmp/review"
+  cd "$tmp/review"
+  # Asks as main does, and applies the answers as remove_template_files and
+  # configure_review do. The arguments are the directories that the answers to
+  # the earlier questions delete.
+  review() {
+    local path
+    rm -rf .forgejo
+    cp -a "$template/.forgejo" .forgejo
+    delete_directories=("$@")
+    delete_files=()
+    choose_review
+    for path in "${delete_directories[@]}"; do
+      rm -rf "$path"
+    done
+    for path in "${delete_files[@]}"; do
+      rm -f "$path"
+    done
+    configure_review
+  }
+
+  # pi reviews with Claude Haiku by default
+  review < <(printf '%s\n' '' '')
+  assert_contains .forgejo/workflows/review.yaml 'model: claude-haiku-5-5'
+  [[ -f .forgejo/CODEOWNERS && -f .forgejo/prompts/review.md ]] || fail 'review files are missing'
+
+  review < <(printf '%s\n' y openai/gpt-5.5)
+  assert_contains .forgejo/workflows/review.yaml 'model: openai/gpt-5.5'
+  assert_lacks .forgejo/workflows/review.yaml claude-haiku-5-5
+
+  # Opting out removes only pi's review files
+  review < <(printf '%s\n' n)
+  assert_missing .forgejo/workflows/review.yaml .forgejo/CODEOWNERS .forgejo/prompts
+  [[ -f .forgejo/workflows/check.yaml ]] || fail 'check.yaml is missing'
+
+  # Without Forgejo, nothing is asked
+  review .forgejo </dev/null
+  assert_eq "$review_model" '' 'model without Forgejo'
+  rm -rf .forgejo
+  delete_directories=()
+  delete_files=()
+  choose_review </dev/null
+  assert_eq "$review_model${#delete_directories[@]}${#delete_files[@]}" 00 'choices without .forgejo'
+
+  # The model goes into YAML unquoted
+  assert_fails 'Model can only contain letters, digits, and . _ : / @ + -' \
+    review < <(printf '%s\n' y 'claude: haiku')
+)
+
 # Runs the t3.json worktree setup script with a direnv stub that logs its calls.
 test_t3_worktree_setup() (
   local cmd root=$tmp/t3/root worktree=$tmp/t3/worktree
@@ -482,12 +536,12 @@ test_rollback() (
 
   # Generating code fails after the new repository has replaced the old one, and
   # the answers include declining Claude Code and T3 Code, which deletes .claude
-  # and t3.json
+  # and t3.json, and keeping pi's reviews with the default model
   mkdir "$tmp/failing"
   printf '#!%s\nexit 1\n' "$BASH" >"$tmp/failing/nix"
   chmod +x "$tmp/failing/nix"
   assert_fails '' env PATH="$tmp/failing:$PATH" \
-    bash ./init.sh Rollback Rollback < <(printf '%s\n' '' n y https://git.example.com/octo/rollback n '' '' n n '')
+    bash ./init.sh Rollback Rollback < <(printf '%s\n' '' n y https://git.example.com/octo/rollback n '' '' n n '' '' '')
 
   assert_eq "$(git rev-parse HEAD)" "$head" HEAD
   assert_eq "$(git status --porcelain --untracked-files=all)" '' 'worktree status'
@@ -525,7 +579,7 @@ chmod +x "$tmp/bin/nix"
 PATH=$tmp/bin:$PATH
 
 create_upstream
-for test in test_parse_remote test_check_tangled_remote test_slugify test_java_package test_nix_string test_json_string test_replace_literal test_remove_block test_remove_checks test_remove_empty_let test_application test_minimal test_gitea test_t3_worktree_setup test_rollback; do
+for test in test_parse_remote test_check_tangled_remote test_slugify test_java_package test_nix_string test_json_string test_replace_literal test_remove_block test_remove_checks test_remove_empty_let test_application test_minimal test_gitea test_configure_review test_t3_worktree_setup test_rollback; do
   "$test"
   printf 'ok: %s\n' "$test"
 done

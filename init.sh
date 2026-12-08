@@ -8,6 +8,7 @@ set -euo pipefail
 
 template_url=https://trev.zip/template/stack
 version=0.0.1
+default_review_model=claude-haiku-5-5
 year=$(date +%Y)
 
 # Forges, by the name of their configuration directory. Tangled has no flake
@@ -563,6 +564,31 @@ choose_agents() {
   fi
 }
 
+# pi reviews pull requests on Forgejo: CODEOWNERS requests its review, and the
+# review workflow runs it. It needs the PI_TOKEN, PI_ACTION_BASE_URL and
+# PI_ACTION_API_KEY secrets. This asks only if the project keeps .forgejo, and
+# sets review_model unless pi's review files are deleted.
+choose_review() {
+  local reply model directory
+  review_model=
+  [[ -d .forgejo ]] || return 0
+  for directory in "${delete_directories[@]}"; do
+    [[ $directory != .forgejo ]] || return 0
+  done
+  read -r -p 'Review pull requests with pi on Forgejo? [Y/n] ' reply || reply=
+  if [[ $reply =~ ^[Nn]([Oo])?$ ]]; then
+    delete_directories+=(.forgejo/prompts)
+    delete_files+=(.forgejo/workflows/review.yaml .forgejo/CODEOWNERS)
+    return 0
+  fi
+  read -r -p "Which model should pi review with? ($default_review_model) " model || model=
+  model=${model:-$default_review_model}
+  if [[ ! $model =~ ^[A-Za-z0-9][A-Za-z0-9._:/@+-]*$ ]]; then
+    die 'Model can only contain letters, digits, and . _ : / @ + -'
+  fi
+  review_model=$model
+}
+
 # Asks which of the optional components to keep.
 choose_components() {
   local reply
@@ -796,6 +822,12 @@ configure_providers() {
       sed_inplace '/^          renovate = {$/,/^          };/d' flake.nix
     fi
   done
+}
+
+# Sets the model pi reviews with.
+configure_review() {
+  [[ -n $review_model ]] || return 0
+  replace_literal "model: $default_review_model" "model: $review_model" .forgejo/workflows/review.yaml
 }
 
 # Removes the let block from flake.nix once the removed components leave it
@@ -1183,6 +1215,7 @@ main() {
   choose_providers
   choose_editors
   choose_agents
+  choose_review
   choose_components
   check_ignored_files
   resolve_repositories
@@ -1199,6 +1232,7 @@ main() {
   set_descriptions
   reset_versions
   configure_providers
+  configure_review
   if ! $keep_client; then
     remove_client
   fi
