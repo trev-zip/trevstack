@@ -286,8 +286,8 @@ cachePackages = [
     hash = 'sha256-F+7R/K9y3md95FX3UxavK0pz8aFJp67zRKqNeMMCths='
 
   [mod.'github.com/mattn/go-sqlite3']
-    version = 'v1.14.53'
-    hash = 'sha256-wvKCPdhD9f3MHIcJ9zvO6Bs9Rc3BG+aNcC70SjFLBI4='
+    version = 'v1.14.54'
+    hash = 'sha256-m4g2L5JyxQba5hcS8+CQavE6kaHuHFJPXwx9M/zQ9CI='
 
   [mod.'github.com/munnerz/goautoneg']
     version = 'v0.0.0-20191010083416-a7dc8b61c822'
