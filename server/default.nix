@@ -5,7 +5,7 @@
 }:
 trev.libs.mkGoModule (final: {
   pname = "trevstack-server";
-  version = "3.4.5";
+  version = "3.4.6";
 
   src = ./.;
   goSum = ./go.sum;
