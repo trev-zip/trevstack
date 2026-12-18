@@ -2,26 +2,26 @@
  "!comment": "This is a nixpkgs Gradle dependency lockfile. For more details, refer to the Gradle section in the nixpkgs manual.",
  "!version": 1,
  "https://dl.google.com": {
-  "dl/android/maven2/androidx/activity#activity-compose/1.13.0": {
-   "module": "sha256-2/18SvXVgokjQW8YJZrOE866H7GVY5dfo+Xe4pHul5Q=",
-   "pom": "sha256-y2qP+J/7fxB/IUBQ6fsysNCw9mXY3nyeTipNX+qZUek="
+  "dl/android/maven2/androidx/activity#activity-compose/1.13.1": {
+   "module": "sha256-ZEKDhnPTodGDNNLeRiLicIMl6K8ONYeqzByAOoWS2AQ=",
+   "pom": "sha256-IkaZ7ZWr8HrT6eOV8n6v+CvznWfllsq3/aDicT17M4g="
   },
-  "dl/android/maven2/androidx/activity#activity-ktx/1.13.0": {
-   "module": "sha256-80tfh0fesKKlvbE1lmbZFM8ycIWWJJZZ7haOjKYQLxM=",
-   "pom": "sha256-edY9exPEP5L69jren8akq0Xo5CST26oTjHpzYYSkx3U="
+  "dl/android/maven2/androidx/activity#activity-ktx/1.13.1": {
+   "module": "sha256-70clu+wAScRwisMPZJsz1Zq1ZwMUp17wj11lmEbwD28=",
+   "pom": "sha256-3YrvEKefJZBto6iG3bqwnWJyeH7k3GM3uiwFeLJUIv0="
   },
-  "dl/android/maven2/androidx/activity#activity/1.13.0": {
-   "module": "sha256-q40egVnflxVwVYq7hOKpPOguxPKHGYPw7DIHju8Ispk=",
-   "pom": "sha256-pcU+B0dUg10wYhYYYW54O1txh1wueYirBggjSBUuMU4="
+  "dl/android/maven2/androidx/activity#activity/1.13.1": {
+   "module": "sha256-xiVJVdZNl6+0hi1tH6SJxptj6DtxY/KXvy/6322KdcA=",
+   "pom": "sha256-X2Z7e7jl4TqpagnRs6AwJPVl1HXlqY0yOmarklBGbm4="
   },
-  "dl/android/maven2/androidx/activity/activity-compose/1.13.0/activity-compose-1.13.0": {
-   "aar": "sha256-K12jAz1JJOgzho4UDD7fwMAyCHELa5+yydmkdWC6Vfo="
+  "dl/android/maven2/androidx/activity/activity-compose/1.13.1/activity-compose-1.13.1": {
+   "aar": "sha256-od4LdudblBpdtefdUwi4VcMwLEqKWrpCENmq4X6NqIM="
   },
-  "dl/android/maven2/androidx/activity/activity-ktx/1.13.0/activity-ktx-1.13.0": {
-   "aar": "sha256-tVQdxfdONTifHp/cqLV3DEnSwTYN4W85jOXB4HoAMkQ="
+  "dl/android/maven2/androidx/activity/activity-ktx/1.13.1/activity-ktx-1.13.1": {
+   "aar": "sha256-GTp/KL+1S4t7OcJBRSsTbGw72vaPKVPBF23koFotF4M="
   },
-  "dl/android/maven2/androidx/activity/activity/1.13.0/activity-1.13.0": {
-   "aar": "sha256-vU8ZpfAO/+0O7K0KMQsfIWm5/GYjajunQ6Ii63d0fuE="
+  "dl/android/maven2/androidx/activity/activity/1.13.1/activity-1.13.1": {
+   "aar": "sha256-tU0oLH6ajqLUrzmBE/Akqj0h/1b6azzn28Ua9JEm60w="
   },
   "dl/android/maven2/androidx/annotation#annotation-experimental/1.5.1": {
    "module": "sha256-rh/ymn85ZeZYms/n8H7znTZAXXqyeEcjJ6/ZL8bXKj8=",
@@ -863,24 +863,24 @@
    "aar": "sha256-wAHcBnxt4iMqUaLsU4vM62ZKXExYvEG8hKOKIjODj3I="
   },
   "play-sdk/index/snapshot": {
-   "gz": "sha256-v2rB254avz2jr5BsBiBm0xSIgLqtgKFhrn+qR/cJgNM="
+   "gz": "sha256-ZvjSHxNH/JZKiOu5p+85fUn1pFIhB2FcLwVE+7eD+xk="
   }
  },
  "https://maven.google.com": {
   "androidx/activity/group-index": {
-   "xml": "sha256-AkMgYEHPJ9kkrrhCfyWJDvuqIYieiaX4dcvB/2MHqKE="
+   "xml": "sha256-pTd4qxFNSeOO3d7FHvjv2kTyDURJglApfnCNdgyJS+0="
   },
   "androidx/compose/group-index": {
-   "xml": "sha256-OQIOI+xh5putB8cx+UADVRzUpuyzaEpCJUY++OSvNfU="
+   "xml": "sha256-xgxaODlCSD5OCoR87nJE+ygS0061LyBDR67SN20tjFA="
   },
   "androidx/lifecycle/group-index": {
-   "xml": "sha256-z2zjYN5wlD4/r2UEopEQRjKvzk766MmLy9yM5xtw71E="
+   "xml": "sha256-5V93pznrkji6Rjd4CKc1QolNCVchSgEjABtiah31ZCc="
   },
   "com/android/application/group-index": {
-   "xml": "sha256-R3gS0cC7d82AVE0LLpSCZqr9Xg24Z8TQoZ1G3Su2vQY="
+   "xml": "sha256-LaLgbbh+wtMt0v0yerQbPzR592jBga5u/Dao9k4S3q0="
   },
   "master-index": {
-   "xml": "sha256-pmf5qyFqnhS0dxKAVKmhKOCTUrujw+Xyxxof835d+qc="
+   "xml": "sha256-MrOfEyHzPTG7vSt7VpYjWX3QpQiWVmtN0S91ToVaZNc="
   },
   "org/chromium/net/group-index": {
    "xml": "sha256-nH9IEZhXStnMaH/TK5VBa7UJo6Fpt0DU6b96A9HGNl8="
