@@ -41,7 +41,7 @@
     "eslint-plugin-solid": "^0.20.1",
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "^8.4.4",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
