@@ -15,6 +15,10 @@ year=$(date +%Y)
 # checks, and can't host origin.
 forges=(github gitea forgejo tangled)
 
+# Runners that checks can run on, from the os matrix in check.yaml
+check_runners=(ubuntu-26.04 ubuntu-26.04-arm macos-26)
+default_check_runner=ubuntu-26.04
+
 die() {
   printf '%s\n' "$1" >&2
   exit 1
@@ -536,6 +540,29 @@ choose_providers() {
   done
 }
 
+# Asks which runners to run checks on, and sets skipped_check_runners to the
+# others.
+choose_checks() {
+  local runner reply
+  skipped_check_runners=()
+  for runner in "${check_runners[@]}"; do
+    if [[ $runner == "$default_check_runner" ]]; then
+      read -r -p "Run checks on $runner? [Y/n] " reply || reply=
+      if [[ $reply =~ ^[Nn]([Oo])?$ ]]; then
+        skipped_check_runners+=("$runner")
+      fi
+    else
+      read -r -p "Run checks on $runner? [y/N] " reply || reply=
+      if [[ ! $reply =~ ^[Yy]([Ee][Ss])?$ ]]; then
+        skipped_check_runners+=("$runner")
+      fi
+    fi
+  done
+  if [[ ${#skipped_check_runners[@]} -eq ${#check_runners[@]} ]]; then
+    die 'Checks must run on at least one runner.'
+  fi
+}
+
 choose_editors() {
   local reply
   read -r -p 'Are you using Zed? [Y/n] ' reply || reply=
@@ -821,6 +848,20 @@ configure_providers() {
     if [[ $other == github ]]; then
       sed_inplace '/^          renovate = {$/,/^          };/d' flake.nix
     fi
+  done
+}
+
+# Removes the runners that checks don't run on from the os matrix in each
+# forge's check workflow. The template comments out macos-26 on GitHub, so
+# choosing it uncomments it.
+configure_checks() {
+  local runner workflow
+  for workflow in .github/workflows/check.yaml .gitea/workflows/check.yaml .forgejo/workflows/check.yaml; do
+    [[ -f $workflow ]] || continue
+    for runner in ${skipped_check_runners[@]+"${skipped_check_runners[@]}"}; do
+      sed_inplace -E "/^          (# )?- $runner\$/d" "$workflow"
+    done
+    sed_inplace 's/^          # - /          - /' "$workflow"
   done
 }
 
@@ -1213,6 +1254,7 @@ main() {
   delete_directories=()
   delete_files=()
   choose_providers
+  choose_checks
   choose_editors
   choose_agents
   choose_review
@@ -1232,6 +1274,7 @@ main() {
   set_descriptions
   reset_versions
   configure_providers
+  configure_checks
   configure_review
   if ! $keep_client; then
     remove_client
