@@ -6,7 +6,7 @@
 }:
 buildNpmPackage (final: {
   pname = "trevstack-web";
-  version = "3.3.12";
+  version = "3.3.13";
 
   # the root oxlint config that ours extends lives outside this directory
   src = lib.fileset.toSource {
